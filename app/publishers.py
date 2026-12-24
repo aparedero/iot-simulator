@@ -321,7 +321,15 @@ class PublisherHub:
         sensor_name: str,
         outputs: List[OutputConfig],
         payload: Dict[str, Any],
+        errors: Optional[List[str]] = None,
     ) -> List[str]:
+        """Send ``payload`` to every enabled output and return the target tags.
+
+        A failing output never stops the others: it is logged, counted in
+        ``total_errors`` and tagged ``<type>!ERR``. If ``errors`` is given, a
+        ``"<type>: <message>"`` entry is appended for each failure so the
+        caller can surface it (e.g. per-sensor error counters).
+        """
         targets: List[str] = []
         for out in outputs:
             if not getattr(out, "enabled", True):
@@ -361,6 +369,8 @@ class PublisherHub:
                 self.total_errors += 1
                 logger.error("Output %s failed: %s", out.type, e)
                 targets.append(f"{out.type}!ERR")
+                if errors is not None:
+                    errors.append(f"{out.type}: {e}")
         return targets
 
     async def close(self) -> None:

@@ -84,8 +84,16 @@ class Sensor:
                 payload = build_payload(self.cfg.fields, self.state)
                 self._maybe_inject_anomaly(payload)
                 try:
-                    targets = await self.hub.dispatch(self.cfg.name, self.cfg.outputs, payload)
-                    self.last_error = None
+                    out_errors: List[str] = []
+                    targets = await self.hub.dispatch(
+                        self.cfg.name, self.cfg.outputs, payload, errors=out_errors
+                    )
+                    if out_errors:
+                        # dispatch() isolates per-output failures; surface them here
+                        self.errors += len(out_errors)
+                        self.last_error = "; ".join(out_errors)
+                    else:
+                        self.last_error = None
                 except Exception as e:  # noqa: BLE001
                     self.errors += 1
                     self.last_error = str(e)

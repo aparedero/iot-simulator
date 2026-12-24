@@ -326,8 +326,11 @@ class AnomalyConfig(BaseModel):
     """Inject anomalies into numeric fields with a given probability.
 
     For each emitted sample, with probability ``probability``, a randomly-chosen
-    numeric field is multiplied by a factor sampled uniformly from
-    ``[min_factor, max_factor]``. Useful to test downstream alerting pipelines.
+    numeric field is scaled by a factor ``f`` sampled uniformly from
+    ``[min_factor, max_factor]``. With equal probability the spike goes up
+    (``value * f``) or down (``value / f``). The payload is annotated with
+    ``_anomaly: {field, factor}`` holding the factor actually applied.
+    Useful to test downstream alerting pipelines.
     """
     enabled: bool = False
     probability: float = Field(0.0, ge=0.0, le=1.0)

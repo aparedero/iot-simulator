@@ -1,8 +1,10 @@
 """End-to-end API tests via FastAPI TestClient."""
 import io
 import json
+import time
 from pathlib import Path
 
+import pytest
 import yaml
 
 EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples"
@@ -100,6 +102,49 @@ def test_export_yaml_and_import_raw(client):
     assert r.status_code == 200
     assert r.json()["imported"] == 1
     assert client.get("/api/sensors").json()[0]["name"] == "yaml-sensor"
+
+
+@pytest.mark.parametrize("body", ["42", "3.14", "true", "just a string", "[1, 2]", ""])
+def test_import_raw_rejects_non_sensor_documents_with_400(client, body):
+    """Scalars/garbage must be a client error, never an unhandled 500."""
+    r = client.post("/api/config/import-raw", content=body,
+                    headers={"Content-Type": "text/plain"})
+    assert r.status_code == 400, body
+
+
+def _wait_for(predicate, timeout=5.0):
+    end = time.time() + timeout
+    while time.time() < end:
+        value = predicate()
+        if value:
+            return value
+        time.sleep(0.05)
+    return predicate()
+
+
+def test_output_failure_is_reported_on_sensor_status(client):
+    """A failing output (nothing listening) must raise errors/last_error."""
+    cfg = _sensor("broken-out")
+    cfg["interval_sec"] = 0.05
+    cfg["outputs"] = [{"type": "tcp_json", "host": "127.0.0.1", "port": 1}]
+    sid = client.post("/api/sensors", json=cfg).json()["id"]
+    client.post(f"/api/sensors/{sid}/start")
+    st = _wait_for(lambda: (lambda s: s if s["errors"] else None)(client.get(f"/api/sensors/{sid}").json()))
+    client.post(f"/api/sensors/{sid}/stop")
+    assert st, "sensor.errors never increased although the output failed"
+    assert st["errors"] >= 1
+    assert st["last_error"] and "tcp_json" in st["last_error"]
+    assert st["outputs_summary"] == ["tcp_json!ERR"]
+
+
+def test_healthy_sensor_reports_no_errors(client):
+    cfg = _sensor("healthy")
+    cfg["interval_sec"] = 0.05
+    sid = client.post("/api/sensors", json=cfg).json()["id"]
+    client.post(f"/api/sensors/{sid}/start")
+    st = _wait_for(lambda: (lambda s: s if s["messages_sent"] >= 3 else None)(client.get(f"/api/sensors/{sid}").json()))
+    client.post(f"/api/sensors/{sid}/stop")
+    assert st and st["errors"] == 0 and st["last_error"] is None
 
 
 def test_import_auto_rename(client):

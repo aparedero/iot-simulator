@@ -103,6 +103,29 @@ async def test_error_isolation():
     await hub.close()
 
 
+async def test_dispatch_reports_error_messages_to_caller():
+    """The caller can collect per-output failure messages (not only !ERR tags)."""
+    hub = PublisherHub()
+    outs = [
+        ScreenOutput(),
+        TcpJsonOutput(enabled=True, host="127.0.0.1", port=1),  # nothing listening
+    ]
+    errors: list = []
+    targets = await hub.dispatch("s1", outs, {"a": 1}, errors=errors)
+    assert targets == ["screen", "tcp_json!ERR"]
+    assert len(errors) == 1
+    assert errors[0].startswith("tcp_json:")
+    await hub.close()
+
+
+async def test_dispatch_errors_list_stays_empty_on_success():
+    hub = PublisherHub()
+    errors: list = []
+    await hub.dispatch("s1", [ScreenOutput()], {"a": 1}, errors=errors)
+    assert errors == []
+    await hub.close()
+
+
 async def test_kafka_key_uses_plain_payload():
     payload = {"device_id": "pump-A1", "rpm": 1400}
     assert kafka_message_key("device_id", payload) == "pump-A1"

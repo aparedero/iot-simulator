@@ -454,7 +454,12 @@ async def import_config_raw(
         parsed = yaml.safe_load(raw)
     except yaml.YAMLError as e:
         raise HTTPException(status_code=400, detail=f"Invalid JSON/YAML: {e}")
-    sensors = parsed if isinstance(parsed, list) else (parsed or {}).get("sensors")
+    if isinstance(parsed, list):
+        sensors = parsed
+    elif isinstance(parsed, dict):
+        sensors = parsed.get("sensors")
+    else:  # scalar (number, bool, plain string) or empty document
+        sensors = None
     if not isinstance(sensors, list):
         raise HTTPException(status_code=400, detail="Expected a sensor list or {sensors: [...]}")
     try:
