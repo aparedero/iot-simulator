@@ -15,8 +15,8 @@
 image:
   # Container registry and image path.
   # Build and push your own image:
-  #   docker build -t myregistry/iot-simulator:1.3.0 .
-  #   docker push myregistry/iot-simulator:1.3.0
+  #   docker build -t myregistry/iot-simulator:1.3.1 .
+  #   docker push myregistry/iot-simulator:1.3.1
   # Then set:  --set image.repository=myregistry/iot-simulator
   repository: docker.io/paredero/iot-simulator
 

@@ -26,7 +26,7 @@ def _sensor(name="temp-1", running=False):
 def test_health_and_metrics(client):
     h = client.get("/api/health").json()
     assert h["status"] == "ok"
-    assert h["version"] == "1.3.0"
+    assert h["version"] == "1.3.1"
     m = client.get("/api/metrics").json()
     assert m["sensors_total"] == 0
 

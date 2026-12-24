@@ -13,7 +13,7 @@ Interactive Swagger UI is available at `/docs` (provided by FastAPI).
 ```json
 {
   "status": "ok",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "uptime_sec": 124,
   "sensors": 3,
   "max_sensors": 100
@@ -124,7 +124,7 @@ instead.
 
 ```json
 {
-  "version": "1.3.0",
+  "version": "1.3.1",
   "exported_at": 1745000000,
   "sensors": [ { /* SensorConfig (without id) */ } ]
 }

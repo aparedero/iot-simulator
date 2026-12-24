@@ -4,7 +4,7 @@ from app.main import bus
 
 def test_runtime_exposes_port_standard(client):
     body = client.get("/api/runtime").json()
-    assert body["version"] == "1.3.0"
+    assert body["version"] == "1.3.1"
     assert body["ports"]["http"]["port"] == 8000
     assert body["ports"]["tcp_json"]["port"] == 5050
     assert body["ports"]["mqtt"]["port"] == 1883

@@ -40,7 +40,7 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 EXAMPLES_DIR = BASE_DIR.parent / "examples"
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 START_TIME = time.time()
 
 

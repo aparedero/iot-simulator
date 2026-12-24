@@ -18,6 +18,9 @@ WORKDIR /build
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# pip is only needed to build; remove it so it is not shipped in the runtime venv.
+RUN pip uninstall -y pip
+
 
 # Stage 2 — runtime: minimal Alpine image, non-root, no build tooling.
 FROM python:3.14-alpine AS runtime
@@ -36,6 +39,11 @@ ENV PYTHONUNBUFFERED=1 \
     LOG_LEVEL=INFO \
     IOTSIM_FILE_FIELD_ROOT=/app/sample_data \
     IOTSIM_FILE_OUTPUT_ROOT=/app/output
+
+# Pull in Alpine security fixes published after the base image was built, and
+# remove pip (not needed at runtime; its vendored pkg_resources is flagged by scanners).
+RUN apk upgrade --no-cache \
+    && python -m pip uninstall -y pip
 
 # Unprivileged user + the writable dir the optional file_output target uses.
 RUN addgroup -g 10001 app \

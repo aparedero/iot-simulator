@@ -4,6 +4,28 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 semantic versioning.
 
+## [1.3.1] — 2026-12-24
+
+### Fixed
+
+- Sensors now report output failures: `errors` and `last_error` are updated
+  when an output (MQTT, Kafka, AMQP, HTTP, …) fails, so the UI error badge works.
+  Previously failures were only visible in the log and in `/metrics`.
+- `POST /api/config/import-raw` returns `400` instead of `500` when the body is
+  a scalar (number, boolean or plain string).
+- `AnomalyConfig` documentation now states that spikes go up (`value * f`) or
+  down (`value / f`).
+
+### Security
+
+- Docker image: apply Alpine security updates at build time (`apk upgrade`) and
+  remove `pip` from the runtime image (it is only needed to build). Fixes the
+  busybox and sqlite-libs findings and the `setuptools` copy vendored in pip.
+
+### Changed
+
+- License attribution is now "MIT © 2026 github.com/aparedero".
+
 ## [1.3.0] — 2026-10-12
 
 ### Added
